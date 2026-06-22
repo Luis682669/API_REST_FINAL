@@ -1,0 +1,20 @@
+{
+    "name": "luis/api_rest_final",
+    "description": "Laboratorio API REST con JWT",
+    "type": "project",
+    "license": "MIT",
+    "autoload": {
+    "psr-4": {
+        "App\\": "src/"
+    }
+},
+    "authors": [
+        {
+            "name": "Luis Alberto De Los Rios",
+            "email": "luisodste6@gmail.com.com"
+        }
+    ],
+    "require": {
+        "firebase/php-jwt": "^7.1"
+    }
+}

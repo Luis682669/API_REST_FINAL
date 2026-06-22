@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal - API REST</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .auth-card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            width: 350px;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            color: #666;
+            font-weight: bold;
+        }
+        .tab.active {
+            color: #007bff;
+            border-bottom: 2px solid #007bff;
+            margin-bottom: -2px;
+        }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; color: #666; font-size: 14px; }
+        input {
+            width: 100%; padding: 10px; border: 1px solid #ccc;
+            border-radius: 4px; box-sizing: border-box;
+        }
+        button {
+            width: 100%; padding: 10px; border: none; color: white;
+            font-size: 16px; border-radius: 4px; cursor: pointer; margin-top: 10px;
+        }
+        .btn-login { background-color: #007bff; }
+        .btn-login:hover { background-color: #0056b3; }
+        .btn-register { background-color: #28a745; }
+        .btn-register:hover { background-color: #218838; }
+        
+        #responseBox {
+            margin-top: 15px; padding: 10px; border-radius: 4px;
+            font-size: 13px; display: none; word-break: break-all;
+        }
+        .form-section { display: none; }
+        .form-section.active { display: block; }
+    </style>
+</head>
+<body>
+
+<div class="auth-card">
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('login')">Iniciar Sesión</div>
+        <div class="tab" onclick="switchTab('register')">Crear Cuenta</div>
+    </div>
+
+    <div id="section-login" class="form-section active">
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Usuario</label>
+                <input type="text" id="loginUser" required placeholder="Ingresa tu usuario">
+            </div>
+            <div class="form-group">
+                <label>Contraseña</label>
+                <input type="password" id="loginPass" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn-login">Obtener Token JWT</button>
+        </form>
+    </div>
+
+    <div id="section-register" class="form-section">
+        <form id="registerForm">
+            <div class="form-group">
+                <label>Nuevo Usuario</label>
+                <input type="text" id="regUser" required placeholder="Elige un usuario">
+            </div>
+            <div class="form-group">
+                <label>Contraseña</label>
+                <input type="password" id="regPass" required placeholder="Crea una contraseña">
+            </div>
+            <button type="submit" class="btn-register">Registrar Usuario</button>
+        </form>
+    </div>
+
+    <div id="responseBox"></div>
+</div>
+
+<script>
+    const responseBox = document.getElementById('responseBox');
+
+    function switchTab(tab) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.form-section').forEach(f => f.classList.remove('active'));
+        responseBox.style.display = 'none';
+
+        if (tab === 'login') {
+            document.querySelectorAll('.tab')[0].classList.add('active');
+            document.getElementById('section-login').classList.add('active');
+        } else {
+            document.querySelectorAll('.tab')[1].classList.add('active');
+            document.getElementById('section-register').classList.add('active');
+        }
+    }
+
+    function showMessage(isSuccess, message) {
+        responseBox.style.display = 'block';
+        responseBox.style.backgroundColor = isSuccess ? '#d4edda' : '#f8d7da';
+        responseBox.style.color = isSuccess ? '#155724' : '#721c24';
+        responseBox.style.border = `1px solid ${isSuccess ? '#c3e6cb' : '#f5c6cb'}`;
+        responseBox.innerHTML = message;
+    }
+
+    // Petición Login
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('loginUser').value;
+        const password = document.getElementById('loginPass').value;
+
+        try {
+            const res = await fetch('index.php?action=login', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const result = await res.json();
+
+            if (res.ok && result.token) {
+                showMessage(true, `<strong>¡Login Exitoso! Token generado:</strong><br><br>${result.token}`);
+            } else {
+                showMessage(false, `<strong>Error:</strong> ${result.message}`);
+            }
+        } catch (err) {
+            showMessage(false, '<strong>Error de conexión con la API.</strong>');
+        }
+    });
+
+    // Petición Registro
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('regUser').value;
+        const password = document.getElementById('regPass').value;
+
+        try {
+            const res = await fetch('index.php?action=register', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const result = await res.json();
+
+            if (res.ok) {
+                showMessage(true, `<strong>¡Éxito!</strong> ${result.message}`);
+                document.getElementById('registerForm').reset();
+            } else {
+                showMessage(false, `<strong>Error:</strong> ${result.message}`);
+            }
+        } catch (err) {
+            showMessage(false, '<strong>Error de conexión al registrar.</strong>');
+        }
+    });
+</script>
+
+</body>
+</html>
